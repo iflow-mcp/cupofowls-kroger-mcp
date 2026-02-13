@@ -4,7 +4,7 @@ Product search and management tools for Kroger MCP server
 
 from typing import Dict, List, Any, Optional, Literal
 from pydantic import Field
-from fastmcp import Context, Image
+from fastmcp import Context
 import requests
 from io import BytesIO
 
@@ -24,7 +24,7 @@ def register_tools(mcp):
         perspective: str = "front",
         location_id: Optional[str] = None,
         ctx: Context = None
-    ) -> Image:
+    ) -> Dict[str, Any]:
         """
         Get an image for a specific product from the requested perspective.
         
@@ -111,11 +111,13 @@ def register_tools(mcp):
                         response = requests.get(img_url)
                         response.raise_for_status()
                         
-                        # Create Image object
-                        perspective_image = Image(
-                            data=response.content,
-                            format="jpeg"  # Kroger images are typically JPEG
-                        )
+                        # Return image URL instead of Image object
+                        perspective_image = {
+                            "success": True,
+                            "image_url": img_url,
+                            "perspective": perspective
+                        }
+                        
                         break
                     except Exception as e:
                         if ctx:
